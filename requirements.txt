@@ -1,0 +1,6 @@
+torch
+torchvision
+numpy
+pandas
+ultralytics
+opencv-python-headless

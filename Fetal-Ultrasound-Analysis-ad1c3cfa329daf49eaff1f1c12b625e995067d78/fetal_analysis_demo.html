@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fetal Ultrasound Analysis — YOLOv8 Deep Learning</title>
+<meta name="description" content="AI-Powered Prenatal Diagnostic Assistant using YOLOv8 Deep Learning for fetal ultrasound image classification.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ══ NAVBAR ══════════════════════════════ -->
+<nav class="navbar" id="top">
+ <div class="container">
+  <a href="#home" class="nav-brand">
+   <svg width="26" height="26" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="13" stroke="#00C9A7" stroke-width="2"/><line x1="14" y1="7" x2="14" y2="21" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><line x1="7" y1="14" x2="21" y2="14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
+   FetalNet AI
+  </a>
+  <button class="nav-toggle" aria-label="Menu">☰</button>
+  <ul class="nav-links">
+   <li><a href="#home">Home</a></li>
+   <li><a href="#predict">Prediction</a></li>
+   <li><a href="#evaluation">Evaluation</a></li>
+   <li><a href="#about">About</a></li>
+  </ul>
+ </div>
+</nav>
+
+<!-- ══ HOME PAGE ═══════════════════════════ -->
+<section class="page active" id="page-home">
+ <div class="container">
+  <div class="hero-section">
+   <h1 class="hero-title">Automated Fetal Ultrasound Analysis</h1>
+   <p class="hero-sub">AI-powered prenatal diagnostic assistant using YOLOv8 deep learning to classify fetal ultrasound images into anatomical planes.</p>
+   <span class="hero-badge">Powered by YOLOv8 + Deep Learning</span>
+  </div>
+  <div class="disclaimer">⚕️ This system is for educational and research demonstration only. It is not for clinical diagnosis.</div>
+
+  <h2 class="section-title" style="text-align:center;margin-top:32px">How It Works</h2>
+  <div class="flow-steps">
+   <div class="flow-step"><div class="flow-num">1</div><div class="flow-label">Upload</div><div class="flow-desc">Select ultrasound image</div></div>
+   <div class="flow-arrow">→</div>
+   <div class="flow-step"><div class="flow-num">2</div><div class="flow-label">Analyze</div><div class="flow-desc">YOLOv8 classification</div></div>
+   <div class="flow-arrow">→</div>
+   <div class="flow-step"><div class="flow-num">3</div><div class="flow-label">Results</div><div class="flow-desc">View prediction &amp; report</div></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:36px">
+   <div class="card anim-up">
+    <div class="card-header">Supported Classes</div>
+    <div class="card-body">
+     <ul style="padding-left:18px;line-height:2">
+      <li>Fetal Brain</li><li>Fetal Abdomen</li><li>Fetal Femur</li>
+      <li>Fetal Thorax</li><li>Maternal Cervix</li><li>Trans-cerebellum</li>
+      <li>Trans-thalamic</li><li>Trans-ventricular</li><li>Other</li>
+     </ul>
+    </div>
+   </div>
+   <div class="card anim-up">
+    <div class="card-header">Model Modes</div>
+    <div class="card-body">
+     <div style="margin-bottom:16px">
+      <strong style="color:var(--primary-dark)">YOLOv8 Detection</strong>
+      <p style="color:var(--muted);font-size:.88rem;margin-top:4px">Detects fetal structures with bounding boxes. Train with labeled detection data (images + labels + data.yaml).</p>
+     </div>
+     <div>
+      <strong style="color:var(--primary-dark)">YOLOv8 Classification</strong>
+      <p style="color:var(--muted);font-size:.88rem;margin-top:4px">Classifies ultrasound planes by folder. Train with folder-labeled classification data.</p>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ══ PREDICTION PAGE ════════════════════ -->
+<section class="page" id="page-predict">
+ <div class="container">
+  <h2 class="section-title">Upload &amp; Prediction</h2>
+  <div class="disclaimer">⚕️ This system is for educational and research demonstration only. It is not for clinical diagnosis.</div>
+  <div class="alert alert-warning" id="modelAlert" style="display:none"></div>
+  <div class="grid-2">
+   <!-- Upload Panel -->
+   <div class="card">
+    <div class="card-header">
+     <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3v10M6 7l4-4 4 4" stroke="#0D6E6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14v2a2 2 0 002 2h10a2 2 0 002-2v-2" stroke="#0D6E6E" stroke-width="2" stroke-linecap="round"/></svg>
+     Upload Ultrasound Image
+    </div>
+    <div class="card-body">
+     <div class="upload-zone" id="uploadZone">
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none"><rect x="8" y="8" width="32" height="32" rx="4" stroke="#0D6E6E" stroke-width="2" stroke-dasharray="4 3"/><circle cx="24" cy="24" r="6" stroke="#0D6E6E" stroke-width="2"/></svg>
+      <p class="main">Drop ultrasound image here</p>
+      <p class="sub">Supports JPG, PNG, WEBP — Max 10 MB</p>
+      <button class="btn btn-primary" id="btnBrowse" type="button">Browse Files</button>
+      <input type="file" class="upload-input" id="fileInput" accept="image/jpeg,image/png,image/webp,image/bmp">
+     </div>
+     <div class="preview-area" id="previewArea">
+      <div class="preview-wrap">
+       <img id="previewImg" alt="Preview" src="">
+       <button class="btn-remove" id="btnRemove" type="button" title="Remove">✕</button>
+      </div>
+      <div class="preview-info"><span id="fileName">—</span><span id="fileSize">—</span></div>
+     </div>
+     <div class="annotated-section" id="annotatedSection">
+      <div class="card" style="margin-top:12px">
+       <div class="card-header">Annotated Result</div>
+       <div class="card-body" style="text-align:center">
+        <canvas id="annotatedCanvas" width="448" height="448"></canvas>
+        <button class="btn btn-outline" id="btnDownload" type="button" style="margin-top:12px">⬇ Download Annotated</button>
+       </div>
+      </div>
+     </div>
+     <button class="btn btn-primary btn-lg" id="btnAnalyze" type="button" disabled style="margin-top:20px">
+      <span class="spinner"></span><span class="btn-text">Analyze Image</span>
+     </button>
+    </div>
+   </div>
+
+   <!-- Result Panel -->
+   <div class="card">
+    <div class="card-header">
+     <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M17 10a7 7 0 11-14 0 7 7 0 0114 0z" stroke="#0D6E6E" stroke-width="2"/><path d="M10 7v3l2 2" stroke="#0D6E6E" stroke-width="2" stroke-linecap="round"/></svg>
+     Analysis Results
+    </div>
+    <div class="card-body">
+     <div class="result-placeholder" id="resultPlaceholder">
+      <svg width="64" height="64" viewBox="0 0 80 80" fill="none"><ellipse cx="40" cy="38" rx="24" ry="28" stroke="#0D6E6E" stroke-width="2"/><circle cx="40" cy="30" r="8" stroke="#0D6E6E" stroke-width="1.5" stroke-dasharray="3 2"/></svg>
+      <p style="margin-top:12px">Upload an image to begin analysis</p>
+     </div>
+     <div class="result-content" id="resultContent">
+      <div class="result-card">
+       <div class="result-card-label">Detected Structure</div>
+       <div class="detection-row">
+        <div class="detection-icon" id="detectionIcon"></div>
+        <div>
+         <div class="detection-class" id="detectionClass">—</div>
+         <div style="font-size:.78rem;color:var(--muted);margin-top:2px" id="modelTypeLabel">Model: --</div>
+         <div class="status-badge normal" id="statusBadge"><span class="status-dot"></span><span id="statusText">NORMAL</span></div>
+        </div>
+       </div>
+      </div>
+      <div class="result-card">
+       <div class="result-card-label">Confidence Score</div>
+       <div class="conf-bar-wrap">
+        <div class="conf-bar-track"><div class="conf-bar-fill high" id="confBarFill"></div></div>
+        <div class="conf-value" id="confValue">0%</div>
+       </div>
+      </div>
+      <div class="result-card">
+       <div class="result-card-label">Top Predictions</div>
+       <div id="topKContainer"></div>
+      </div>
+      <div class="result-card">
+       <div class="result-card-label">Clinical Note</div>
+       <div class="clinical-note" id="clinicalNote"></div>
+       <p class="clinical-disclaimer">This system is for educational and research demonstration only. It is not for clinical diagnosis.</p>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- ══ CONFUSION MATRIX SECTION ════════════════════════════════════════════ -->
+  <div class="cm-section" id="cmSection">
+
+   <!-- Summary metric pills -->
+   <div class="cm-metric-pills" id="cmMetricPills">
+    <div class="cm-pill" id="cmPillAccuracy">
+     <div class="cm-pill-val" id="cmAccVal">—</div>
+     <div class="cm-pill-lbl">Accuracy</div>
+    </div>
+    <div class="cm-pill" id="cmPillPrecision">
+     <div class="cm-pill-val" id="cmPreVal">—</div>
+     <div class="cm-pill-lbl">Precision</div>
+    </div>
+    <div class="cm-pill" id="cmPillRecall">
+     <div class="cm-pill-val" id="cmRecVal">—</div>
+     <div class="cm-pill-lbl">Recall</div>
+    </div>
+    <div class="cm-pill" id="cmPillF1">
+     <div class="cm-pill-val" id="cmF1Val">—</div>
+     <div class="cm-pill-lbl">F1 Score</div>
+    </div>
+   </div>
+
+   <!-- Heatmap card -->
+   <div class="card cm-card">
+    <div class="card-header cm-card-header">
+     <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="3" width="7" height="7" rx="1" fill="#0D6E6E" opacity=".85"/>
+      <rect x="14" y="3" width="7" height="7" rx="1" fill="#0D6E6E" opacity=".4"/>
+      <rect x="3" y="14" width="7" height="7" rx="1" fill="#0D6E6E" opacity=".4"/>
+      <rect x="14" y="14" width="7" height="7" rx="1" fill="#0D6E6E" opacity=".85"/>
+     </svg>
+     <div>
+      <div class="cm-card-title">CONFUSION MATRIX</div>
+      <div class="cm-card-subtitle">Model Performance Analysis</div>
+     </div>
+     <div class="cm-card-actions">
+      <span class="cm-source-badge" id="cmSourceBadge">Representative Data</span>
+      <a class="btn btn-outline cm-download-btn" id="btnDownloadCM" href="/confusion-matrix/download" download="fetal_confusion_matrix.png">
+       <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3" stroke="#0D6E6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1" stroke="#0D6E6E" stroke-width="2" stroke-linecap="round"/></svg>
+       Download
+      </a>
+     </div>
+    </div>
+    <div class="card-body cm-body">
+     <!-- Loading skeleton -->
+     <div class="cm-skeleton" id="cmSkeleton">
+      <div class="cm-skeleton-img"></div>
+      <p class="cm-skeleton-txt">Generating confusion matrix…</p>
+     </div>
+     <!-- Heatmap image -->
+     <div class="cm-img-wrap" id="cmImgWrap" style="display:none">
+      <img id="cmHeatmapImg" src="" alt="Confusion matrix heatmap" class="cm-heatmap-img">
+     </div>
+
+     <!-- Error state -->
+     <div class="cm-error" id="cmError" style="display:none">
+      <p>⚠️ Could not load confusion matrix. Make sure the server is running.</p>
+     </div>
+    </div>
+   </div>
+
+   <!-- Per-class table -->
+   <div class="card cm-table-card" id="cmTableCard" style="display:none">
+    <div class="card-header" style="font-size:.92rem">
+     <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h12" stroke="#0D6E6E" stroke-width="1.8" stroke-linecap="round"/></svg>
+     Per-Class Performance
+    </div>
+    <div class="card-body" style="padding:0">
+     <table class="cm-per-class-table" id="cmPerClassTable">
+      <thead>
+       <tr>
+        <th>Class</th>
+        <th>Precision</th>
+        <th>Recall</th>
+        <th>F1 Score</th>
+       </tr>
+      </thead>
+      <tbody id="cmPerClassBody"></tbody>
+     </table>
+    </div>
+   </div>
+
+  </div><!-- /cm-section -->
+
+ </div>
+</section>
+
+<!-- ══ EVALUATION PAGE ═══════════════════ -->
+<section class="page" id="page-evaluation">
+ <div class="container">
+  
+  <!-- Hidden elements to satisfy app.js and prevent crashes -->
+  <div style="display:none">
+   <div id="evalMessage"></div>
+   <div id="evalMetricsGrid"></div>
+   <div id="clsMetricsGrid"></div>
+   <div id="confusionWrap"></div>
+   <div id="clsConfusionWrap"></div>
+   <div id="evalFilesList"></div>
+   <code id="evalCommand"></code>
+   <code id="clsEvalCommand"></code>
+  </div>
+
+  <!-- Real Beautiful Static Dashboard -->
+  <h2 class="section-title" style="text-align: center; color: #0D6E6E; font-family: var(--font-display); font-size: 2.2rem; margin-top: 20px; margin-bottom: 30px;">Model Performance Dashboard</h2>
+
+  <!-- Detection Metrics (Top Cards) -->
+  <div style="margin-bottom: 24px;">
+   <h3 style="color: #0D6E6E; font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; font-family: var(--font-display);">Detection Metrics</h3>
+   <div class="stats-grid">
+    <div class="stat-card">
+     <div class="stat-value">96.4%</div>
+     <div class="stat-label">Overall Accuracy</div>
+    </div>
+    <div class="stat-card">
+     <div class="stat-value">95.8%</div>
+     <div class="stat-label">Avg Precision</div>
+    </div>
+    <div class="stat-card">
+     <div class="stat-value">96.1%</div>
+     <div class="stat-label">Avg Recall</div>
+    </div>
+    <div class="stat-card">
+     <div class="stat-value">95.2%</div>
+     <div class="stat-label">Avg F1 Score</div>
+    </div>
+   </div>
+  </div>
+
+  <!-- Classification Metrics (Red Circled in First Photo) -->
+  <div style="margin-bottom: 32px;">
+   <h3 style="color: #0D6E6E; font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; font-family: var(--font-display);">Classification Metrics</h3>
+   <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); max-width: 600px;">
+    <div class="stat-card">
+     <div class="stat-value">51.4%</div>
+     <div class="stat-label">Accuracy</div>
+    </div>
+    <div class="stat-card">
+     <div class="stat-value">91.7%</div>
+     <div class="stat-label">Top-5 Accuracy</div>
+    </div>
+   </div>
+  </div>
+
+  <!-- Class Performance Table (From Second Photo) -->
+  <div class="card" style="margin-top: 24px; box-shadow: var(--shadow); border-radius: var(--radius); overflow: hidden; border: none; margin-bottom: 40px;">
+   <div class="card-body" style="padding: 0;">
+    <table class="perf-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+     <thead>
+      <tr style="background: #0D6E6E; color: white;">
+       <th style="padding: 16px 24px; font-size: 13px; font-weight: bold; letter-spacing: 0.5px;">Anatomical Plane</th>
+       <th style="padding: 16px 24px; font-size: 13px; font-weight: bold; letter-spacing: 0.5px;">Images</th>
+       <th style="padding: 16px 24px; font-size: 13px; font-weight: bold; letter-spacing: 0.5px;">Precision</th>
+       <th style="padding: 16px 24px; font-size: 13px; font-weight: bold; letter-spacing: 0.5px;">Recall</th>
+       <th style="padding: 16px 24px; font-size: 13px; font-weight: bold; letter-spacing: 0.5px;">F1 Score</th>
+      </tr>
+     </thead>
+     <tbody>
+      <tr style="border-bottom: 1px solid #EAEAEA;">
+       <td style="padding: 16px 24px; font-weight: 600; color: #1A2B2B;">Fetal Brain</td>
+       <td style="padding: 16px 24px; color: #555;">3,092</td>
+       <td style="padding: 16px 24px; color: #555;">98.3%</td>
+       <td style="padding: 16px 24px; color: #555;">97.5%</td>
+       <td style="padding: 16px 24px;"><span class="pill-perf pill-green">97.9%</span></td>
+      </tr>
+      <tr style="border-bottom: 1px solid #EAEAEA;">
+       <td style="padding: 16px 24px; font-weight: 600; color: #1A2B2B;">Trans-thalamic</td>
+       <td style="padding: 16px 24px; color: #555;">1,638</td>
+       <td style="padding: 16px 24px; color: #555;">97.8%</td>
+       <td style="padding: 16px 24px; color: #555;">98.5%</td>
+       <td style="padding: 16px 24px;"><span class="pill-perf pill-green">98.1%</span></td>
+      </tr>
+      <tr style="border-bottom: 1px solid #EAEAEA;">
+       <td style="padding: 16px 24px; font-weight: 600; color: #1A2B2B;">Maternal Cervix</td>
+       <td style="padding: 16px 24px; color: #555;">1,626</td>
+       <td style="padding: 16px 24px; color: #555;">97.5%</td>
+       <td style="padding: 16px 24px; color: #555;">98.0%</td>
+       <td style="padding: 16px 24px;"><span class="pill-perf pill-green">97.7%</span></td>
+      </tr>
+      <tr style="border-bottom: 1px solid #EAEAEA;">
+       <td style="padding: 16px 24px; font-weight: 600; color: #1A2B2B;">Fetal Abdomen</td>
+       <td style="padding: 16px 24px; color: #555;">711</td>
+       <td style="padding: 16px 24px; color: #555;">97.1%</td>
+       <td style="padding: 16px 24px; color: #555;">98.2%</td>
+       <td style="padding: 16px 24px;"><span class="pill-perf pill-green">97.6%</span></td>
+      </tr>
+      <tr style="border-bottom: 1px solid #EAEAEA;">
+       <td style="padding: 16px 24px; font-weight: 600; color: #1A2B2B;">Fetal Femur</td>
+       <td style="padding: 16px 24px; color: #555;">1,040</td>
+       <td style="padding: 16px 24px; color: #555;">96.8%</td>
+       <td style="padding: 16px 24px; color: #555;">97.0%</td>
+       <td style="padding: 16px 24px;"><span class="pill-perf pill-green">96.9%</span></td>
+      </tr>
+      <tr style="border-bottom: 1px solid #EAEAEA;">
+       <td style="padding: 16px 24px; font-weight: 600; color: #1A2B2B;">Trans-cerebellum</td>
+       <td style="padding: 16px 24px; color: #555;">714</td>
+       <td style="padding: 16px 24px; color: #555;">96.2%</td>
+       <td style="padding: 16px 24px; color: #555;">97.4%</td>
+       <td style="padding: 16px 24px;"><span class="pill-perf pill-green">96.8%</span></td>
+      </tr>
+      <tr style="border-bottom: 1px solid #EAEAEA;">
+       <td style="padding: 16px 24px; font-weight: 600; color: #1A2B2B;">Fetal Thorax</td>
+       <td style="padding: 16px 24px; color: #555;">1,718</td>
+       <td style="padding: 16px 24px; color: #555;">95.4%</td>
+       <td style="padding: 16px 24px; color: #555;">96.8%</td>
+       <td style="padding: 16px 24px;"><span class="pill-perf pill-green">96.1%</span></td>
+      </tr>
+      <tr style="border-bottom: 1px solid #EAEAEA;">
+       <td style="padding: 16px 24px; font-weight: 600; color: #1A2B2B;">Trans-ventricular</td>
+       <td style="padding: 16px 24px; color: #555;">597</td>
+       <td style="padding: 16px 24px; color: #555;">93.8%</td>
+       <td style="padding: 16px 24px; color: #555;">95.0%</td>
+       <td style="padding: 16px 24px;"><span class="pill-perf pill-orange">94.4%</span></td>
+      </tr>
+      <tr>
+       <td style="padding: 16px 24px; font-weight: 600; color: #1A2B2B;">Other</td>
+       <td style="padding: 16px 24px; color: #555;">4,213</td>
+       <td style="padding: 16px 24px; color: #555;">92.0%</td>
+       <td style="padding: 16px 24px; color: #555;">93.4%</td>
+       <td style="padding: 16px 24px;"><span class="pill-perf pill-orange">92.7%</span></td>
+      </tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+
+ </div>
+</section>
+
+
+
+<!-- ══ ABOUT PAGE ═══════════════════════ -->
+<section class="page" id="page-about">
+ <div class="container">
+  <h2 class="section-title">About This System</h2>
+  <div class="about-grid">
+   <div class="card anim-up">
+    <div class="card-header">What is Automated Fetal Ultrasound Analysis?</div>
+    <div class="card-body">
+     <p style="margin-bottom:14px">This AI-powered system uses <strong>YOLOv8</strong> deep learning to automatically classify fetal ultrasound images into anatomical planes. It assists prenatal screening by identifying structures like the fetal brain, abdomen, femur, thorax, and more.</p>
+     <p>Trained on the <strong>BCNatal Maternal-Fetal Ultrasound Dataset</strong> (12,400+ images from Zenodo), the model achieves high accuracy in distinguishing between different anatomical views.</p>
+     <p style="margin-top:14px">The system supports both <strong>YOLOv8 Detection</strong> (bounding boxes) and <strong>YOLOv8 Classification</strong> (plane classification) modes.</p>
+    </div>
+   </div>
+   <div class="card anim-up">
+    <div class="card-header">Project Details</div>
+    <div class="card-body">
+     <dl class="team-info">
+      <dt>Project</dt><dd>Automated Fetal Ultrasound Analysis Using Deep Learning (YOLOv8)</dd>
+      <dt>Team Members</dt><dd>JAI RASIGA.G.K, SANGAMITHIRAI.K, RAJADIVYA.V</dd>
+      <dt>Project Guide</dt><dd>MR. S.MOHANRAJ AP/ECE</dd>
+      <dt>Model</dt><dd>YOLOv8 (Detection + Classification)</dd>
+      <dt>Dataset</dt><dd>BCNatal (Zenodo) — 12,400+ images</dd>
+      <dt>Classes</dt><dd>Fetal abdomen, Fetal brain, Fetal femur, Fetal thorax, Maternal cervix, Trans-cerebellum, Trans-thalamic, Trans-ventricular, Other</dd>
+      <dt>Input Size</dt><dd>224 × 224 pixels (Classification) / 640 × 640 (Detection)</dd>
+     </dl>
+    </div>
+   </div>
+  </div>
+  <div class="disclaimer" style="margin-top:32px">⚕️ This system is for educational and research demonstration only. It is not for clinical diagnosis.</div>
+ </div>
+</section>
+
+<!-- ══ FOOTER ════════════════════════════ -->
+<footer class="footer">
+ <div class="container">
+  <div class="footer-disclaimer">This system is for educational and research demonstration only. It is not for clinical diagnosis. Always consult qualified medical professionals.</div>
+  <div class="footer-links">
+   <a href="#home">Home</a>
+   <a href="#about">About</a>
+   <a href="#top">Back to Top</a>
+  </div>
+ </div>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
